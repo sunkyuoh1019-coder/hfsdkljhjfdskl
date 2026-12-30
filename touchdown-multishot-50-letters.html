@@ -133,7 +133,7 @@ h2{font-size:16px;margin:18px 0 8px}
         <div id="ladder"></div><div class="tdbox"><div class="tdt" id="tdt"></div><div class="tdbar" id="tdbar"></div></div>
         <div class="banner" id="banner"><div class="b1" id="b1"></div><div class="b2" id="b2"></div></div>
       </div>
-      <div class="pfwrap"><canvas id="pf" width="440" height="330" data-i18n-aria="aPf" aria-label="플레이필드: 핀, 12개 홀, 발사 레인"></canvas><div class="vgauge" aria-hidden="true"><div class="vfill" id="vfill"></div><span class="vt">MAX</span></div></div>
+      <div class="pfwrap"><canvas id="pf" width="440" height="382" data-i18n-aria="aPf" aria-label="플레이필드: 핀, 12개 홀, 발사 레인"></canvas><div class="vgauge" aria-hidden="true"><div class="vfill" id="vfill"></div><span class="vt">MAX</span></div></div>
       <div class="ledge"><button id="knob" class="knob" aria-label="PULL">PULL</button></div>
       <div class="coin"><button class="credit" id="credit2"></button></div>
     </div>
@@ -349,11 +349,12 @@ function banner(kind, pay, k, letter) {
 const cv = $('pf'), ctx = cv.getContext('2d');
 const W = cv.width, H = cv.height, LANE = W - 34, HOLE_Y = H - 66;
 const holeX = i => 26 + i * ((LANE - 46) / (N - 1));
-const LET_Y = 52, letterX = i => 40 + i * 40;
+const LET_Y = 124, LET_SHIFT = 52, letterX = i => 40 + i * 40;
 const PCX = (LANE - 6) / 2, PHW = (LANE - 6) / 2;
-const pinY = (r, x) => 114 + r * 24 - 18 * Math.pow((x - PCX) / PHW, 2);
+const pinY = (r, x) => 66 + r * 24 + (r >= 2 ? LET_SHIFT : 0) - 18 * Math.pow((x - PCX) / PHW, 2);
+const NROWS = 8; /* pin rows: 2 above the TOUCHDOWN letter row, 6 below it */
 const pins = [];
-for (let r = 0; r < 6; r++) {
+for (let r = 0; r < NROWS; r++) {
   const n = r % 2 ? 7 : 8, gap = (LANE - 50) / 7;
   for (let c = 0; c < n; c++) { const x = 25 + c * gap + (r % 2 ? gap / 2 : 0); pins.push([x, pinY(r, x)]); }
 }
@@ -371,10 +372,10 @@ const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
   });
   /* TOUCHDOWN letter holes panel (top of the playfield) */
   g.fillStyle = 'rgba(0,0,0,0.5)'; g.strokeStyle = '#F2C230'; g.lineWidth = 2;
-  g.beginPath(); if (g.roundRect) g.roundRect(14, 32, LANE - 24, 40, 10); else g.rect(14, 32, LANE - 24, 40); g.fill(); g.stroke();
+  g.beginPath(); if (g.roundRect) g.roundRect(14, LET_Y - 20, LANE - 24, 40, 10); else g.rect(14, LET_Y - 20, LANE - 24, 40); g.fill(); g.stroke();
   for (let j = 0; j <= NL; j++) { const x = letterX(0) - 20 + j * 40;
-    g.fillStyle = '#C99400'; g.beginPath(); g.moveTo(x - 3, 37); g.lineTo(x + 3, 37); g.lineTo(x + 6, 67); g.lineTo(x - 1, 67); g.closePath(); g.fill();
-    g.fillStyle = '#F2C230'; g.beginPath(); g.moveTo(x - 3, 37); g.lineTo(x + 1, 37); g.lineTo(x + 4, 67); g.lineTo(x - 1, 67); g.closePath(); g.fill(); }
+    g.fillStyle = '#C99400'; g.beginPath(); g.moveTo(x - 3, LET_Y - 15); g.lineTo(x + 3, LET_Y - 15); g.lineTo(x + 6, LET_Y + 15); g.lineTo(x - 1, LET_Y + 15); g.closePath(); g.fill();
+    g.fillStyle = '#F2C230'; g.beginPath(); g.moveTo(x - 3, LET_Y - 15); g.lineTo(x + 1, LET_Y - 15); g.lineTo(x + 4, LET_Y + 15); g.lineTo(x - 1, LET_Y + 15); g.closePath(); g.fill(); }
   g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1;
   for (let y = HOLE_Y - 40; y < H; y += 14) { g.beginPath(); g.moveTo(8, y); g.lineTo(LANE - 10, y); g.stroke(); }
   pins.forEach(([x, y]) => {
@@ -455,16 +456,19 @@ function buildFlight(r) {
   const cum = [0];
   for (let i = 1; i < A.length; i++) cum.push(cum[i - 1] + Math.hypot(A[i][0] - A[i - 1][0], A[i][1] - A[i - 1][1]));
   const LA = cum[cum.length - 1];
-  const tx = holeX(r.hole), B = [[entryX, 26], [entryX, LET_Y + 28]];
+  const tx = holeX(r.hole), B = [[entryX, 26]];
+  /* rows 0-1 above the letter band: the ball wiggles through them and comes back to entryX to cross the letter row */
+  for (let row = 0; row < 2; row++) B.push([Math.max(16, Math.min(LANE - 20, entryX + (Math.random() - .5) * 16)), pinY(row, entryX) - 10]);
+  B.push([entryX, LET_Y - 17], [entryX, LET_Y + 17]);
   let x = entryX;
-  for (let row = 0; row < 6; row++) {
-    const remain = 6 - row;
+  for (let row = 2; row < NROWS; row++) {
+    const remain = NROWS - row;
     x += (tx - x) / remain + (Math.random() - .5) * 18 * (remain > 2 ? 1 : .3);
     x = Math.max(16, Math.min(LANE - 20, x));
     B.push([x, pinY(row, x) - 10]);
   }
   B.push([tx, HOLE_Y - 18], [tx, HOLE_Y]);
-  const dB = [190, 120, 190, 180, 170, 165, 160, 160, 100];
+  const dB = [130, 100, 120, 90, 70, 140, 140, 140, 140, 140, 150, 100];
   return { A, cum, LA, dA: 500 + LA * 1.15, B, dB };
 }
 function pointAt(fl, s) {
