@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Touchdown Tickets 멀티샷 라이트오프 · TOUCHDOWN 글자 홀 시뮬레이터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3EF; --surface:#FFFFFF; --ink:#16211A; --muted:#56665C; --line:#D3DDD6;
+  --turf:#1E7A3E; --deep:#0E2A1B; --gold:#F2B705; --red:#C8102E; --btn:#0E2A1B; --btn-ink:#FFFFFF;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B140F; --surface:#13201A; --ink:#E6EFE9; --muted:#9AAEA2; --line:#284034;
+    --turf:#3FA864; --deep:#0E2A1B; --gold:#F5C53A; --red:#F0485E; --btn:#F5C53A; --btn-ink:#14201A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B140F; --surface:#13201A; --ink:#E6EFE9; --muted:#9AAEA2; --line:#284034;
+  --turf:#3FA864; --deep:#0E2A1B; --gold:#F5C53A; --red:#F0485E; --btn:#F5C53A; --btn-ink:#14201A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 18px 48px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+/* Cabinet */
+.cab{background:#0E2A1B;border-radius:22px 22px 10px 10px;padding:14px 14px 18px;box-shadow:0 0 0 3px #F2B705 inset}
+.topper{text-align:center;padding:6px 0 10px;color:#F2B705;font-weight:700;letter-spacing:.02em}
+.topper .logo{font-size:26px;line-height:1.05}
+.topper .logo .mode{display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 9px;border-radius:999px;background:#fff;color:#0E2A1B;font-size:13px;line-height:1.2;letter-spacing:0}
+.topper .crd{margin-top:6px;color:#fff;font-size:13px;font-weight:700;letter-spacing:.12em}
+.coin{display:flex;justify-content:flex-end;margin-top:28px}
+button.credit{background:#F2B705;color:#16211A;border-color:#C99400;font-weight:700}
+.topper .logo small{display:block;color:#fff;font-size:15px;letter-spacing:.2em}
+.topper .jp{display:inline-block;margin-top:8px;padding:3px 14px;border:2px solid #C8102E;border-radius:6px;color:#FF5A6E;background:#000;font-size:15px;font-variant-numeric:tabular-nums}
+.monitor{position:relative;background:#06140C;border:6px solid #000;border-radius:8px;padding:10px 12px;margin:0 auto 12px;max-width:300px}
+.rung{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:6px;padding:4px 10px;margin:3px 0;border-radius:4px;background:#14502C;color:#fff;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.rung.top{background:#6B4E00}
+.rung.cur{background:#F2B705;color:#16211A}
+.rung .rv{color:#FFD45C;font-size:12px}
+.rung.cur .rv{color:#6B4300}
+.rung span:nth-child(2){text-align:right}
+.tdbox{margin-top:8px;padding:6px 8px;border:1px solid rgba(53,208,255,.35);border-radius:6px;background:#041016}
+.tdt{font-size:11px;color:#8FDCF0;text-align:center;margin-bottom:4px;font-weight:700}
+.tdbar{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.tdbar span{height:22px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:#12242B;color:#5C7C86;font-size:12px;font-weight:700}
+.litinfo{margin-top:6px;text-align:center;font-size:12px;font-weight:700;color:#BFE7C9}
+.tdbar.off span.on{background:#12242B;color:#5C7C86;box-shadow:none}
+.tdbar span.on{background:#35D0FF;color:#06202A;box-shadow:0 0 6px #35D0FF}
+.banner{position:absolute;inset:30% 8%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;font-weight:700;text-align:center;opacity:0;transform:scale(.92);transition:opacity .15s,transform .15s;pointer-events:none}
+.banner.show{opacity:1;transform:scale(1)}
+.banner .b1{font-size:24px;line-height:1.1}.banner .b2{font-size:30px;font-variant-numeric:tabular-nums}
+.banner.ok{background:#1E7A3E;color:#fff}.banner.td{background:#0B3A4A;color:#6FE3FF;box-shadow:0 0 0 3px #35D0FF}.banner.tdb{background:#35D0FF;color:#06202A;box-shadow:0 0 0 3px #fff}
+.banner.jp{background:#F2B705;color:#16211A;box-shadow:0 0 0 3px #fff}.banner.miss,.banner.end{background:#2B2B2B;color:#fff}
+canvas{display:block;width:100%;height:auto;border-radius:6px;background:#1E7A3E}
+.ledge{position:relative;height:16px;background:#F2B705;border-radius:6px;margin-top:8px}
+.cab{padding-bottom:30px}
+.pfwrap{display:flex;gap:6px;align-items:stretch}
+.pfwrap canvas{flex:1;min-width:0}
+.vgauge{position:relative;width:20px;flex:none;border-radius:10px;background:#06140C;border:2px solid #F2B705;overflow:hidden}
+.vfill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#DCE7DF,#F2B705 55%,#C8102E)}
+.vt{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:8px;font-weight:700;color:#fff}
+.knob{position:absolute;right:-2px;top:-12px;width:46px;height:46px;padding:0;border-radius:50%;background:#C8102E;color:#fff;border:3px solid #fff;font-size:11px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 #7A0012}
+.knob.held{transform:translateY(4px);box-shadow:0 0 0 #7A0012;background:#A00018}
+/* Panel */
+h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 18px;max-width:60ch}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:inherit;font-size:14px;border-radius:999px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);font-weight:700}
+button[aria-pressed="true"]{background:var(--turf);color:#fff;border-color:var(--turf)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media (max-width:560px){.settings{grid-template-columns:1fr}}
+.settings label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select{width:100%;font:inherit;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:12px}
+.big .num{font-size:60px;line-height:1;font-weight:700;color:var(--turf);font-variant-numeric:tabular-nums}
+.big .cap{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--surface);padding:10px 12px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.hi b{color:var(--turf)}
+.tablehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.tablehead h2{margin:0}
+.tablehead + .stats{margin-top:8px}
+h2{font-size:16px;margin:18px 0 8px}
+.dist{display:flex;flex-direction:column;gap:4px}
+.drow{display:grid;grid-template-columns:72px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px}
+.track{height:12px;background:var(--line);border-radius:3px;overflow:hidden}
+.fill{height:100%;background:var(--turf)}
+.drow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.log{list-style:none;padding:0;margin:0;font-size:13px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.log li{display:grid;grid-template-columns:76px 64px 1fr auto;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.log li:last-child{border-bottom:0}
+.tag{font-weight:700}.tag.td{color:#0A7FA0}.tag.tdb{color:var(--red)}.tag.jp{color:#B07F00}.tag.miss,.tag.end{color:var(--muted)}.tag.ok{color:var(--turf)}
+.note{font-size:13px;color:var(--muted);margin-top:14px;max-width:65ch}
+.langrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.toprow{display:flex;gap:8px;align-items:center;flex:none}
+.snd{padding:6px 12px;font-size:13px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.lang button{border:0;border-radius:0;padding:6px 12px;font-size:13px}
+.lang button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.launch{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px;margin-bottom:18px}
+.launch h2{margin:0 0 4px}
+.launch p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.gauge{position:relative;height:30px;border-radius:8px;background:linear-gradient(270deg,#DCE7DF,#F2B705 60%,#C8102E);overflow:hidden}
+.gauge .needle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink);left:0}
+.ticks{display:grid;grid-template-columns:repeat(12,1fr);font-size:11px;color:var(--muted);text-align:center;margin-top:3px;font-variant-numeric:tabular-nums}
+.launchrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#fire{touch-action:none;user-select:none;-webkit-user-select:none;padding:12px 22px;font-size:15px}
+#fire.held{background:var(--red);border-color:var(--red);color:#fff}
+#guess{font-size:14px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.banner{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section data-i18n-aria="aCab" aria-label="게임기 화면">
+    <div class="cab">
+      <div class="topper"><div class="logo">TOUCHDOWN <span class="mode">Light-Off · TD Holes</span><small>TICKETS</small></div><div class="jp" id="jpTop">BIG BONUS</div><div class="crd" id="crdTop">CREDIT 0</div></div>
+      <div class="monitor" aria-live="polite">
+        <div id="ladder"></div><div class="tdbox"><div class="tdt" id="tdt"></div><div class="tdbar" id="tdbar"></div></div><div class="litinfo" id="litinfo"></div>
+        <div class="banner" id="banner"><div class="b1" id="b1"></div><div class="b2" id="b2"></div></div>
+      </div>
+      <div class="pfwrap"><canvas id="pf" width="440" height="382" data-i18n-aria="aPf" aria-label="플레이필드: 핀, 12개 홀, 발사 레인"></canvas><div class="vgauge" aria-hidden="true"><div class="vfill" id="vfill"></div><span class="vt">MAX</span></div></div>
+      <div class="ledge"><button id="knob" class="knob" aria-label="PULL">PULL</button></div>
+      <div class="coin"><button class="credit" id="credit2"></button></div>
+    </div>
+  </section>
+
+  <section data-i18n-aria="aPanel" aria-label="시뮬레이션 제어와 결과">
+    <div class="langrow"><h1 data-i18n="title">Touchdown Tickets 멀티샷 라이트오프 · TOUCHDOWN 글자 홀 시뮬레이터</h1><div class="toprow"><button id="snd" class="snd" aria-pressed="true"></button><div class="lang" role="group" aria-label="Language"><button id="lkKo" data-lang="ko">한국어</button><button id="lkEn" data-lang="en">English</button></div></div></div>
+    <p class="lede" data-i18n="lede"></p>
+
+    <div class="controls">
+      <button class="credit" id="credit"></button>
+      <button class="primary" id="play">자동 플레이 시작</button>
+      <button id="one" data-i18n="one">1볼 발사</button>
+      <button id="b1k" data-i18n="b1k">1,000크레딧 즉시 실행</button>
+      <button id="b10k" data-i18n="b10k">10,000크레딧 즉시 실행</button>
+    </div>
+
+    <div class="launch">
+      <h2 data-i18n="launchH">직접 발사</h2>
+      <p data-i18n="launchP">버튼을 누르고 있으면 게이지 바늘이 오른쪽(약하게)에서 왼쪽(세게)으로 움직이고 다시 돌아옵니다. 바늘 아래 번호가 노리는 홀이고, 플레이필드에도 노란 화살표로 표시됩니다. 원하는 홀 위에서 손을 떼면 발사됩니다. 스페이스 키로도 할 수 있습니다.</p>
+      <div class="launchrow"><button class="primary" id="fire" data-i18n="fire">누르고 있다가 놓아서 발사</button><span id="guess" aria-live="polite">힘 0% · 예상 도착 12번 홀 부근</span></div>
+    </div>
+
+    <div class="settings">
+      <div><label for="speed" data-i18n="speedL">애니메이션 속도</label>
+        <select id="speed"><option value="1" data-i18n="sp1">보통</option><option value="3" data-i18n="sp2">빠르게</option><option value="8" data-i18n="sp3">매우 빠르게</option></select></div>
+      <div><label for="skill" data-i18n="skillL">칸별 성공 확률</label>
+        <select id="skill"><option value="base" data-i18n="skB">기준안</option><option value="luck" data-i18n="skL">순수 운</option><option value="strong" data-i18n="skS">스킬 강함</option></select></div>
+      <div><label for="mult" data-i18n="multL">티켓 배율</label>
+        <select id="mult"><option value="1">×1</option><option value="2">×2</option></select></div>
+    </div>
+
+    <div class="big"><span class="num" id="avg">0.0</span><span class="cap"><span data-i18n="avgCap">크레딧당 평균 티켓</span> <span id="theory"></span></span></div>
+
+    <div class="tablehead"><h2 data-i18n="dataH">플레이 데이터</h2><button id="reset" data-i18n="reset">데이터 지우기</button></div>
+    <div class="stats">
+      <div class="stat hi"><b id="sAvg">0.0</b><span data-i18n="st1">크레딧당 평균 티켓</span></div>
+      <div class="stat"><b id="sRecent">-</b><span data-i18n="st2">최근 100크레딧 평균</span></div>
+      <div class="stat"><b id="sTheory">30.1</b><span data-i18n="st3">이론 평균 (현재 설정)</span></div>
+      <div class="stat"><b id="sCred">0</b><span id="sCredF">사용 크레딧</span></div>
+      <div class="stat"><b id="sTix">0</b><span data-i18n="st5">지급 티켓</span></div>
+      <div class="stat"><b id="sStep">1칸</b><span data-i18n="st6">현재 도전 칸</span></div>
+      <div class="stat"><b id="sTd">0</b><span id="sTdF">TOUCHDOWN 보너스</span></div>
+      <div class="stat"><b id="sJp">0</b><span id="sJpF">잭팟</span></div>
+      <div class="stat"><b id="sMiss">0</b><span data-i18n="st9">꽝 (녹색 홀)</span></div>
+    </div>
+
+    <h2 data-i18n="distH">게임이 끝날 때 몇 칸까지 성공했는지</h2>
+    <div class="dist" id="dist"></div>
+
+    <h2 data-i18n="logH">최근 기록</h2>
+    <ul class="log" id="log"></ul>
+    <p class="note" data-i18n="note"></p>
+  </section>
+</div>
+
+<script>
+const I18N = {
+ ko: { title:'Touchdown Tickets 멀티샷 라이트오프 · TOUCHDOWN 글자 홀 시뮬레이터', lede:'1크레딧으로 볼을 여러 개 쏩니다. 크레딧을 시작할 때 12개 홀 중 10개 또는 11개가 무작위로 켜져 있습니다. 켜진 홀에 볼이 들어가면 티켓을 받고 그 홀은 꺼지며 한 칸 올라가고, 꺼진 홀에 들어가면 크레딧이 끝납니다. 8번째로 켜진 홀을 맞히면 BIG BONUS 1000장입니다. BIG BONUS가 100크레딧에 1번보다 덜 나오고 있으면 다음 크레딧은 11개(쉬움), 아니면 10개(보통)를 켜서 게임이 스스로 맞춥니다. 위쪽의 T·O·U·C·H·D·O·W·N 홀 9개는 모든 볼이 위를 굴러 지나가며 그 칸의 글자가 켜지고, 9개가 모두 켜지면 TOUCHDOWN 보너스 150장을 받습니다.',
+  creditBtn:n=>'크레딧 넣기 · 보유 '+n,
+  one:'1볼 발사', b1k:'1,000크레딧 즉시 실행', b10k:'10,000크레딧 즉시 실행', playStart:'자동 플레이 시작', playStop:'자동 플레이 멈춤',
+  launchH:'직접 발사', launchP:'발사 레인 오른쪽의 세로 게이지가 힘을 보여 줍니다. 게임기 아래의 빨간 PULL 손잡이나 아래 버튼을 누르고 있으면 게이지가 아래(약하게)에서 위(세게)로 올라갔다 내려옵니다. 세게 쏠수록 왼쪽 홀로 갑니다. 원하는 힘에서 손을 떼면 발사됩니다. 스페이스 키로도 할 수 있습니다.',
+  fire:'누르고 있다가 놓아서 발사', guess:(p,h)=>`힘 ${p}% · 예상 도착 ${h}번 홀 부근`,
+  speedL:'애니메이션 속도', sp1:'보통', sp2:'빠르게', sp3:'매우 빠르게', skillL:'칸별 성공 확률', skB:'기준안', skL:'순수 운', skS:'스킬 강함', multL:'티켓 배율',
+  avgCap:'크레딧당 평균 티켓', theory:v=>`(이론값 ${v}장)`, cred:'사용 크레딧', credF:(b,a)=>`사용 크레딧 (볼 ${b}개 · 크레딧당 ${a}개)`, unit:v=>v+'장', dataH:'플레이 데이터', reset:'데이터 지우기',
+  st1:'크레딧당 평균 티켓', st2:'최근 100크레딧 평균', st3:'이론 평균 (현재 설정)', st4:'사용 크레딧', st5:'지급 티켓', st6:'현재 도전 칸', st9:'꽝 (꺼진 홀 · 크레딧 종료)',
+  tdh:n=>`글자 홀 통과 ${n}회`, td:'TOUCHDOWN 보너스', tdF:n=>`TOUCHDOWN 보너스 (${n}크레딧에 1회)`, jp:'잭팟', jpF:n=>`잭팟 (${n}크레딧에 1회)`,
+  distH:'크레딧이 끝날 때 몇 칸까지 성공했는지', reach:k=>k===8?'8번째까지':k===0?'첫 볼 꽝':k+'칸까지', litInfo:(n,a,b)=>`이번 크레딧 켜진 홀 ${n}개 (11개 ${a}회 · 10개 ${b}회) · BIG BONUS ${st.jp}회`, logH:'최근 기록 (크레딧-볼)', logEmpty:'자동 플레이를 시작하거나 볼을 발사하면 기록이 쌓입니다.',
+  stepN:k=>k===8?'8번째':k+'칸', holeN:h=>h+'번 홀', letterN:i=>LET[i]+' 글자 홀', kinds:{ok:'성공',td:'글자 점등',tdb:'TOUCHDOWN 완성',jp:'잭팟',miss:'꽝',end:'8번째 종료'}, resetTag:' · 크레딧 종료',
+  bOk:k=>'성공 '+k+'칸', bMiss:'GAME OVER', bEnd:'8번째 종료 · 크레딧 종료', tdT:v=>'TOUCHDOWN 9글자 완성 보너스 '+v,
+  note:'볼마다 그 칸의 티켓을 받고, 꺼진 홀에 들어가 크레딧을 끝내는 볼은 티켓이 없습니다. 크레딧마다 켜지는 홀은 무작위입니다. 기준안의 이론 평균은 켜진 홀 10개일 때 44.7장, 11개일 때 66.8장이고, BIG BONUS(8번째)를 맞힐 확률은 각각 약 0.67%와 2.1%입니다. 11개를 크레딧의 약 23%만 섞으면 BIG BONUS가 평균 100크레딧에 1번 나오고, 그때 평균 배출률은 49.9장(칸 점수 약 17 + TOUCHDOWN 약 23 + BIG BONUS 약 10)입니다. 순수 운은 45.0장(BIG BONUS 100크레딧에 1번), 스킬 강함은 52.0장(100크레딧에 1번)으로 설정마다 달라집니다. 모든 볼은 위쪽 글자 줄 위를 지나가며 지나간 칸의 글자가 켜지고(켜진 글자는 크레딧이 바뀌어도 유지), 9개가 모두 켜지면 150장을 주고 꺼집니다. 칸별 성공 확률은 추정값입니다. 컴퓨터가 켜진 홀을 노려 넣는 스킬을 반영하고(1~4칸 기준안 40, 40, 28, 20%), 5칸부터는 12개 홀 중 무작위로 떨어집니다. 직접 발사는 힘에 따라 노린 홀을 정하고, 핀에 튕겨 1~2칸 좌우로 흩어지며 가끔(약 15%) 먼 홀로 갑니다. BIG BONUS는 드물어서 평균이 설정값에 수렴하려면 수십만 크레딧이 필요합니다.',
+  aCab:'게임기 화면', aPf:'플레이필드: 핀, 12개 홀, 발사 레인', aPanel:'시뮬레이션 제어와 결과', sndOn:'🔊 소리 켜짐', sndOff:'🔇 소리 꺼짐' },
+ en: { title:'Light-off multi-shot with TOUCHDOWN letter holes', lede:'One credit gives you several balls. At the start of a credit 10 or 11 of the 12 holes are lit at random. A ball in a lit hole pays tickets, switches that hole off and moves you up a step; a ball in a dark hole ends the credit. The 8th hit pays the 1000-ticket BIG BONUS. If BIG BONUS is landing less often than once per 100 credits the next credit lights 11 holes (easier), otherwise 10, so the game steers itself. Every ball also rolls over the nine T-O-U-C-H-D-O-W-N holes at the top and lights the letter it crosses; all nine lit pays the 150-ticket TOUCHDOWN bonus.',
+  creditBtn:n=>'Insert credit · '+n+' left',
+  one:'Shoot 1 ball', b1k:'Run 1,000 credits now', b10k:'Run 10,000 credits now', playStart:'Start auto play', playStop:'Stop auto play',
+  launchH:'Shoot it yourself', launchP:'The vertical gauge beside the launch lane shows your power. Hold the red PULL knob under the cabinet, or the button below, and the gauge rises from soft (bottom) to hard (top) and back. Harder shots travel further left. Let go at the power you want. The space bar works too.',
+  fire:'Hold, then release to shoot', guess:(p,h)=>`Power ${p}% · aiming near hole ${h}`,
+  speedL:'Animation speed', sp1:'Normal', sp2:'Fast', sp3:'Very fast', skillL:'Step success rates', skB:'Base case', skL:'Pure luck', skS:'Strong skill', multL:'Ticket multiplier',
+  avgCap:'avg. tickets per credit', theory:v=>`(theory ${v})`, cred:'Credits played', credF:(b,a)=>`Credits played (${b} balls · ${a} per credit)`, unit:v=>v, dataH:'Play data', reset:'Clear data',
+  st1:'Avg. tickets per credit', st2:'Avg. of last 100 credits', st3:'Theoretical avg. (current settings)', st4:'Credits played', st5:'Tickets paid', st6:'Current step', st9:'Misses (dark hole · credit over)',
+  tdh:n=>`${n} rolls over letter holes`, td:'TOUCHDOWN bonus', tdF:n=>`TOUCHDOWN bonus (1 in ${n} credits)`, jp:'Jackpots', jpF:n=>`Jackpots (1 in ${n} credits)`,
+  distH:'How far each credit got before it ended', reach:k=>k===8?'Through 8th':k===0?'1st ball missed':'Through '+k, litInfo:(n,a,b)=>`Lit holes this credit: ${n} (11 lit x${a} · 10 lit x${b}) · BIG BONUS x${st.jp}`, logH:'Recent plays (credit-ball)', logEmpty:'Start auto play or shoot a ball to see plays here.',
+  stepN:k=>k===8?'8th':'Step '+k, holeN:h=>'Hole '+h, letterN:i=>'Letter '+LET[i]+' hole', kinds:{ok:'Success',td:'Letter lit',tdb:'TOUCHDOWN!',jp:'Jackpot',miss:'Miss',end:'8th over'}, resetTag:' · credit over',
+  bOk:k=>'Step '+k+' made', bMiss:'GAME OVER', bEnd:'8th over · credit over', tdT:v=>'TOUCHDOWN bonus '+v+' when all 9 light up',
+  note:'Every hit pays the tickets of its step, and the ball that lands in a dark hole and ends the credit pays nothing. The lit holes are random each credit. Base-case theoretical averages are 44.7 with 10 lit holes and 66.8 with 11; the chance of the 8th hit (BIG BONUS) is about 0.67% and 2.1%. Mixing in 11 holes for about 23% of credits makes BIG BONUS land once per 100 credits on average, and the average payout is then 49.9 (steps about 17 + TOUCHDOWN about 23 + BIG BONUS about 10). Pure luck gives 45.0 (BIG BONUS every 100 credits) and strong skill 52.0 (every 100), so the average depends on the setting. Every ball rolls over the letter row and lights the letter it crosses (lit letters stay lit between credits); all 9 lit pays 150 tickets and they go dark. Step success rates are estimates: the computer aims at a lit hole (steps 1-4 base case 40, 40, 28, 20%), and from step 5 the ball lands at random among the 12 holes. When you shoot, power sets the hole you aim at; the pins scatter the ball by one to two holes and about 15% of shots bounce to a far hole. BIG BONUS is rare, so the average needs hundreds of thousands of credits to settle.',
+  aCab:'Game cabinet', aPf:'Playfield: pins, 12 holes, launch lane', aPanel:'Simulation controls and results', sndOn:'🔊 Sound on', sndOff:'🔇 Sound off' }
+};
+let LANG = 'ko';
+try { const v = localStorage.getItem('tdLang'); if (v === 'en' || v === 'ko') LANG = v; } catch (e) {}
+const tr = () => I18N[LANG];
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = tr()[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', tr()[el.dataset.i18nAria]));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG ? 'true' : 'false'));
+  document.getElementById('play').textContent = running ? tr().playStop : tr().playStart;
+  document.title = tr().title;
+  showCredit();
+  $('snd').textContent = soundOn ? tr().sndOn : tr().sndOff; $('snd').setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+}
+const N = 12;
+/* Light-off multi-ball game. Each credit starts with 10 or 11 holes lit (random holes). A ball in a lit hole pays that step's tickets,
+   switches the hole off and moves you up a step; a ball in a dark hole ends the credit (pays nothing). The 8th hit pays the BIG BONUS.
+   The game steers the BIG BONUS rate: while fewer than 1 in 100 credits ended with a BIG BONUS it lights 11 holes (easier), otherwise 10. */
+const LAD = [3, 4, 6, 8, 10, 12, 13, 1000];
+const SKILL = { base: [.4, .4, .28, .2, 0, 0, 0, 0], luck: [0, 0, 0, 0, 0, 0, 0, 0], strong: [.5, .5, .4, .3, 0, 0, 0, 0] };
+const MISS = 0; /* the miss that ends a credit pays nothing */
+const TARGET = 50; /* design average tickets per credit */
+const BIG_RATE = 0.01; /* wanted BIG BONUS rate: one per 100 credits */
+/* TOUCHDOWN holes: a row of 9 holes above the pin field. A ball does not drop into them: it rolls over the row
+   and on into the pins. Every ball lights the hole it rolls over (its cell, wherever it crosses) and the light stays on between credits.
+   All 9 lit = bonus, then they go dark again. */
+const LET = 'TOUCHDOWN', NL = LET.length, TD_BONUS = 150;
+const letterCell = x => Math.max(0, Math.min(NL - 1, Math.floor((x - (letterX(0) - 20)) / 40))); /* the 40px cell the ball crosses */
+const clampEntry = x => Math.max(30, Math.min(LANE - 26, x));
+let tdCache = null;
+function letterStats() { /* chance that a ball lights each letter, and balls needed for all 9 (exact, over the 512 lit-sets) */
+  if (tdCache) return tdCache;
+  const p = new Array(NL).fill(0), M = 400;
+  for (let h = 0; h < N; h++) for (let u = 0; u < M; u++) {
+    const x = clampEntry(holeX(h) + ((u + 0.5) / M - 0.5) * 40);
+    p[letterCell(x)] += 1 / (N * M);
+  }
+  const E = new Float64Array(1 << NL);
+  for (let S = (1 << NL) - 2; S >= 0; S--) {
+    let ps = 0, acc = 1;
+    for (let i = 0; i < NL; i++) if (!(S >> i & 1)) { ps += p[i]; acc += p[i] * E[S | 1 << i]; }
+    E[S] = acc / ps;
+  }
+  return (tdCache = { p, ballsPerTd: E[0], cover: p.reduce((a, b) => a + b, 0) });
+}
+/* expected tickets per credit when L holes are lit at the start (ladder + TOUCHDOWN letters) */
+function modeEv(L, sk) {
+  let reach = 1, E = 0, B = 0;
+  for (let k = 1; k <= 8; k++) { const s = SKILL[sk][k - 1], p = s + (1 - s) * Math.max(0, L - (k - 1)) / N; B += reach; E += reach * p * LAD[k - 1]; reach *= p; }
+  const td = TD_BONUS * B / letterStats().ballsPerTd;
+  return { ladder: E, td, total: E + td, balls: B };
+}
+function bigP(L, sk) { let r = 1; for (let k = 1; k <= 8; k++) { const q = SKILL[sk][k - 1]; r *= q + (1 - q) * Math.max(0, L - (k - 1)) / N; } return r; }
+function theoryFor(sk) { /* the controller mixes 10 and 11 lit holes so that the BIG BONUS lands once per 100 credits */
+  const a = modeEv(10, sk), b = modeEv(11, sk), pa = bigP(10, sk), pb = bigP(11, sk);
+  const w = Math.min(1, Math.max(0, (BIG_RATE - pa) / (pb - pa))); /* share of 11-hole credits */
+  return { e10: a.total, e11: b.total, w, total: w * b.total + (1 - w) * a.total, bigEvery: 1 / (w * pb + (1 - w) * pa) };
+}
+
+let lit = new Array(N).fill(false), tdLit = new Array(NL).fill(false);
+let st = { cred: 0, balls: 0, tix: 0, td: 0, tdh: 0, l9: 0, l10: 0, jp: 0, miss: 0, reach: new Array(9).fill(0), games: 0 };
+let inCredit = false, credTix = 0, ballNo = 0;
+let running = false, busy = false, log = [], recent = [];
+const $ = id => document.getElementById(id);
+const mult = () => +$('mult').value;
+const skillKey = () => $('skill').value;
+let L0 = 11; /* holes lit at the start of this credit */
+const step = () => L0 - lit.filter(Boolean).length + 1; /* lit = holes still on */
+const fmt = n => n.toLocaleString('ko-KR');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- game logic ---------- */
+/* start of a credit: the game lights 10 or 11 random holes, depending on how often BIG BONUS has landed so far */
+function newLayout() {
+  L0 = st.jp < BIG_RATE * st.games ? 11 : 10; /* BIG BONUS behind schedule: easier layout */
+  if (L0 === 11) st.l10++; else st.l9++;
+  const idx = [...Array(N).keys()];
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  lit.fill(false); idx.slice(0, L0).forEach(i => lit[i] = true);
+}
+function shoot() {
+  const k = step(), s = SKILL[skillKey()][k - 1];
+  const on = [...Array(N).keys()].filter(i => lit[i]);
+  const aim = on[Math.floor(Math.random() * on.length)];
+  const hole = Math.random() < s ? aim : Math.floor(Math.random() * N);
+  return { k, hole, aim, entryX: clampEntry(holeX(hole) + (Math.random() - .5) * 40) };
+}
+/* every ball crosses the TOUCHDOWN row at entryX: the hole it rolls over lights up (once per ball) */
+function passLetter(r) {
+  if (r.passed) return r.pl;
+  r.passed = true; r.pl = letterCell(r.entryX);
+  tdLit[r.pl] = true; st.tdh++;
+  return r.pl;
+}
+function settle(r) {
+  const m = mult(); let pay, kind, reset = false, reached;
+  if (!inCredit) { inCredit = true; st.cred++; credTix = 0; ballNo = 0; }
+  st.balls++; ballNo++;
+  passLetter(r);
+  if (!lit[r.hole]) { pay = MISS * m; kind = 'miss'; st.miss++; reset = true; reached = r.k - 1; } /* dark hole: credit over */
+  else if (r.k === 8) { pay = LAD[7] * m; kind = 'jp'; st.jp++; reset = true; reached = 8; lit[r.hole] = false; } /* 8th hit = BIG BONUS */
+  else { pay = LAD[r.k - 1] * m; kind = 'ok'; lit[r.hole] = false; }
+  const lk = kind;
+  if (tdLit.every(Boolean)) { pay += TD_BONUS * m; kind = 'tdb'; st.td++; } /* all 9 letters lit */
+  st.tix += pay; credTix += pay;
+  if (reset) {
+    st.reach[reached]++; st.games++;
+    recent.push(credTix); if (recent.length > 100) recent.shift();
+    inCredit = false;
+  }
+  return { pay, kind, lk, reset, pl: r.pl };
+}
+function pushLog(r, res) {
+  log.unshift({ n: st.cred + '-' + ballNo, k: r.k, hole: r.hole + 1, ...res });
+  if (log.length > 40) log.pop();
+}
+
+
+/* ---------- monitor ---------- */
+function drawLadder() {
+  const m = mult(), k = step();
+  let h = '';
+  for (let i = 8; i >= 1; i--) {
+    const cls = 'rung' + (i === 8 ? ' top' : '') + (i === k ? ' cur' : '');
+    const reg = i === 8 ? 'BIG BONUS ' + fmt(LAD[7] * m) : fmt(LAD[i - 1] * m);
+    h += `<div class="${cls}"><span>${tr().stepN(i)}</span><span>${reg}</span></div>`;
+  }
+  $('ladder').innerHTML = h;
+  $('jpTop').textContent = 'BIG BONUS ' + fmt(LAD[7] * m);
+  $('tdt').textContent = tr().tdT(fmt(TD_BONUS * m));
+  $('tdbar').innerHTML = [...LET].map((c, i) => `<span class="${tdLit[i] ? 'on' : ''}">${c}</span>`).join('');
+}
+let bannerT;
+function banner(kind, pay, k, letter) {
+  const b = $('banner');
+  const t = { ok: [tr().bOk(k), '+' + fmt(pay)], td: [LET[letter] + ' ✓', tdLit.filter(Boolean).length + ' / ' + NL], tdb: ['TOUCHDOWN BONUS!', '+' + fmt(pay)], jp: ['JACKPOT!', '+' + fmt(pay)], miss: [tr().bMiss, '+' + fmt(pay)] }[kind];
+  $('b1').textContent = t[0]; $('b2').textContent = t[1];
+  b.className = 'banner show ' + kind;
+  clearTimeout(bannerT);
+  bannerT = setTimeout(() => b.className = 'banner ' + kind, kind === 'jp' ? 2600 : kind === 'tdb' ? 3500 : kind === 'miss' ? 3000 : 700 / spd() + 1000);
+}
+
+/* ---------- playfield ---------- */
+const cv = $('pf'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height, LANE = W - 34, HOLE_Y = H - 66;
+const holeX = i => 26 + i * ((LANE - 46) / (N - 1));
+const LET_Y = 124, LET_SHIFT = 52, letterX = i => 40 + i * 40;
+const PCX = (LANE - 6) / 2, PHW = (LANE - 6) / 2;
+const pinY = (r, x) => 66 + r * 24 + (r >= 2 ? LET_SHIFT : 0) - 18 * Math.pow((x - PCX) / PHW, 2);
+const NROWS = 8; /* pin rows: 2 above the TOUCHDOWN letter row, 6 below it */
+const pins = [];
+for (let r = 0; r < NROWS; r++) {
+  const n = r % 2 ? 7 : 8, gap = (LANE - 50) / 7;
+  for (let c = 0; c < n; c++) { const x = 25 + c * gap + (r % 2 ? gap / 2 : 0); pins.push([x, pinY(r, x)]); }
+}
+/* static stadium background, drawn once */
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+(function paintBg() {
+  const g = bg.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#060D1C'); sky.addColorStop(0.32, '#0B1D2A'); sky.addColorStop(0.5, '#123D24'); sky.addColorStop(0.62, '#1E7A3E'); sky.addColorStop(1, '#176530');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  [[40, 22], [PCX, 8], [LANE - 30, 22]].forEach(([x, y]) => {
+    const l = g.createRadialGradient(x, y, 2, x, y, 90);
+    l.addColorStop(0, 'rgba(255,255,240,0.55)'); l.addColorStop(1, 'rgba(255,255,240,0)');
+    g.fillStyle = l; g.fillRect(0, 0, W, H);
+  });
+  /* TOUCHDOWN letter holes panel (top of the playfield) */
+  g.fillStyle = 'rgba(0,0,0,0.5)'; g.strokeStyle = '#F2C230'; g.lineWidth = 2;
+  g.beginPath(); if (g.roundRect) g.roundRect(14, LET_Y - 20, LANE - 24, 40, 10); else g.rect(14, LET_Y - 20, LANE - 24, 40); g.fill(); g.stroke();
+  for (let j = 0; j <= NL; j++) { const x = letterX(0) - 20 + j * 40;
+    g.fillStyle = '#C99400'; g.beginPath(); g.moveTo(x - 3, LET_Y - 15); g.lineTo(x + 3, LET_Y - 15); g.lineTo(x + 6, LET_Y + 15); g.lineTo(x - 1, LET_Y + 15); g.closePath(); g.fill();
+    g.fillStyle = '#F2C230'; g.beginPath(); g.moveTo(x - 3, LET_Y - 15); g.lineTo(x + 1, LET_Y - 15); g.lineTo(x + 4, LET_Y + 15); g.lineTo(x - 1, LET_Y + 15); g.closePath(); g.fill(); }
+  g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1;
+  for (let y = HOLE_Y - 40; y < H; y += 14) { g.beginPath(); g.moveTo(8, y); g.lineTo(LANE - 10, y); g.stroke(); }
+  pins.forEach(([x, y]) => {
+    const h = g.createRadialGradient(x, y, 0, x, y, 8);
+    h.addColorStop(0, 'rgba(255,255,255,0.7)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = h; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill();
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill();
+  });
+  const step = (LANE - 46) / (N - 1);
+  for (let i = 0; i <= N; i++) {
+    const x = 26 + (i - 0.5) * step;
+    g.fillStyle = '#C99400'; g.beginPath(); g.moveTo(x - 3, HOLE_Y + 16); g.lineTo(x + 3, HOLE_Y + 16); g.lineTo(x + 7, H - 18); g.lineTo(x - 1, H - 18); g.closePath(); g.fill();
+    g.fillStyle = '#F2C230'; g.beginPath(); g.moveTo(x - 3, HOLE_Y + 16); g.lineTo(x + 1, HOLE_Y + 16); g.lineTo(x + 4, H - 18); g.lineTo(x - 1, H - 18); g.closePath(); g.fill();
+  }
+  g.strokeStyle = '#F4F6F5'; g.lineWidth = 5; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(5, H - 12); g.lineTo(5, 46); g.quadraticCurveTo(5, 12, 40, 12); g.lineTo(LANE - 30, 12); g.quadraticCurveTo(LANE + 18, 12, LANE + 18, 46); g.lineTo(LANE + 18, H - 10); g.stroke();
+  g.lineWidth = 3; g.beginPath(); g.moveTo(LANE - 6, H - 10); g.lineTo(LANE - 6, 70); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.85)'; g.font = '11px "IBM Plex Sans KR", sans-serif'; g.textAlign = 'center';
+  for (let i = 0; i < N; i++) g.fillText(i + 1, holeX(i), H - 4);
+})();
+let tdShow = true, tdFlashI = -1, tdFlashT = 0, curBall = null;
+const wait = ms => new Promise(z => setTimeout(z, ms));
+/* the letter a ball just dropped into flashes with a ring of light */
+function flashLetter(i) {
+  tdFlashI = i; tdFlashT = performance.now();
+  (function f() { drawField(curBall); if (performance.now() - tdFlashT < 700) requestAnimationFrame(f); })();
+}
+/* all 9 letters done: blink the lit letters, then switch every one of them off */
+async function celebrate() {
+  for (let n = 0; n < 8; n++) {
+    tdShow = false; $('tdbar').classList.add('off'); drawField(null); await wait(170);
+    tdShow = true; $('tdbar').classList.remove('off'); drawField(null); await wait(170);
+  }
+  await wait(300);
+  tdLit.fill(false); tdShow = true; tdFlashI = -1; $('tdbar').classList.remove('off');
+}
+/* TOUCHDOWN holes: same look as the bottom row (black ring, white disc). The ball rolls over them and lights the one under it. */
+function drawLetters() {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 11px "IBM Plex Sans KR", sans-serif';
+  for (let i = 0; i < NL; i++) {
+    const x = letterX(i), on = tdLit[i] && tdShow;
+    const fa = i === tdFlashI ? Math.max(0, 1 - (performance.now() - tdFlashT) / 700) : 0;
+    ctx.fillStyle = '#0A0F0C'; ctx.beginPath(); ctx.arc(x, LET_Y, 12, 0, 7); ctx.fill();
+    if (on) { const gl = ctx.createRadialGradient(x, LET_Y, 2, x, LET_Y, 19 + fa * 9); gl.addColorStop(0, '#35D0FF'); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, LET_Y, 19 + fa * 9, 0, 7); ctx.fill(); }
+    ctx.fillStyle = on ? '#35D0FF' : '#F2F2F2'; ctx.beginPath(); ctx.arc(x, LET_Y, 8.5, 0, 7); ctx.fill();
+    if (fa > 0) { ctx.strokeStyle = 'rgba(255,255,255,' + fa + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, LET_Y, 12 + (1 - fa) * 14, 0, 7); ctx.stroke(); }
+    ctx.fillStyle = on ? '#06202A' : '#16211A'; ctx.fillText(LET[i], x, LET_Y + 1);
+  }
+  ctx.textBaseline = 'alphabetic';
+}
+function drawBall(ball) {
+  const bgd = ctx.createRadialGradient(ball[0] - 2.4, ball[1] - 2.4, 1, ball[0], ball[1], 8.4);
+  bgd.addColorStop(0, "#FFF3B0"); bgd.addColorStop(0.5, "#F2B705"); bgd.addColorStop(1, "#9C6B00");
+  ctx.fillStyle = bgd; ctx.beginPath(); ctx.arc(ball[0], ball[1], 8.4, 0, 7); ctx.fill();
+}
+function drawField(ball) {
+  ctx.drawImage(bg, 0, 0);
+  for (let i = 0; i < N; i++) {
+    const x = holeX(i), on = lit[i] ? '#39E26A' : null;
+    ctx.fillStyle = '#0A0F0C'; ctx.beginPath(); ctx.arc(x, HOLE_Y, 12, 0, 7); ctx.fill();
+    if (on) { const gl = ctx.createRadialGradient(x, HOLE_Y, 2, x, HOLE_Y, 18); gl.addColorStop(0, on); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, HOLE_Y, 18, 0, 7); ctx.fill(); }
+    ctx.fillStyle = on || '#F2F2F2'; ctx.beginPath(); ctx.arc(x, HOLE_Y, 8.5, 0, 7); ctx.fill();
+  }
+  drawLetters();
+  const pull = charging ? power : 0;
+  ctx.fillStyle = '#9AA59F'; ctx.fillRect(LANE + 1, H - 18 + pull * 12, 10, 18);
+  ctx.fillStyle = '#C8102E'; ctx.beginPath(); ctx.arc(LANE + 6, H - 2 + pull * 12, 7, 0, 7); ctx.fill();
+  if (ball) drawBall(ball);
+}
+/* flight = launch up the lane and along the top rail (decelerating), then a gravity fall through the pins */
+function buildFlight(r) {
+  const entryX = r.entryX;
+  const A = [];
+  for (let y = H - 20; y >= 46; y -= 4) A.push([LANE + 6, y]);
+  for (let a = 0; a <= 90; a += 5) { const t = a * Math.PI / 180; A.push([LANE - 14 + 20 * Math.cos(t), 46 - 20 * Math.sin(t)]); }
+  for (let x = LANE - 18; x > entryX; x -= 4) A.push([x, 26]);
+  A.push([entryX, 26]);
+  const cum = [0];
+  for (let i = 1; i < A.length; i++) cum.push(cum[i - 1] + Math.hypot(A[i][0] - A[i - 1][0], A[i][1] - A[i - 1][1]));
+  const LA = cum[cum.length - 1];
+  const tx = holeX(r.hole), B = [[entryX, 26]];
+  /* rows 0-1 above the letter band: the ball wiggles through them and comes back to entryX to cross the letter row */
+  for (let row = 0; row < 2; row++) B.push([Math.max(16, Math.min(LANE - 20, entryX + (Math.random() - .5) * 16)), pinY(row, entryX) - 10]);
+  B.push([entryX, LET_Y - 17], [entryX, LET_Y + 17]);
+  let x = entryX;
+  for (let row = 2; row < NROWS; row++) {
+    const remain = NROWS - row;
+    x += (tx - x) / remain + (Math.random() - .5) * 18 * (remain > 2 ? 1 : .3);
+    x = Math.max(16, Math.min(LANE - 20, x));
+    B.push([x, pinY(row, x) - 10]);
+  }
+  B.push([tx, HOLE_Y - 18], [tx, HOLE_Y]);
+  const dB = [130, 100, 120, 90, 70, 140, 140, 140, 140, 140, 150, 100];
+  return { A, cum, LA, dA: 500 + LA * 1.15, B, dB };
+}
+function pointAt(fl, s) {
+  let i = 1; while (i < fl.cum.length - 1 && fl.cum[i] < s) i++;
+  const a = fl.A[i - 1], b = fl.A[i], seg = fl.cum[i] - fl.cum[i - 1] || 1, u = Math.max(0, Math.min(1, (s - fl.cum[i - 1]) / seg));
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+}
+const spd = () => +$('speed').value;
+/* ---------- sound (Web Audio, synthesized) ---------- */
+var soundOn = true, actx = null, chargeOsc = null, chargeGain = null;
+const VOL = 0.5; /* overall sound level */
+try { if (localStorage.getItem('tdSound') === 'off') soundOn = false; } catch (e) {}
+function ac() {
+  if (!soundOn) return null;
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { return null; }
+  return actx;
+}
+function tone(f, d, type = 'sine', v = 0.12, delay = 0, f2 = null) {
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * VOL, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+}
+function noise(d, v = 0.08, hp = 800) {
+  const a = ac(); if (!a) return;
+  const b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), ch = b.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = v * VOL;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+const SFX = {
+  launch() { noise(0.25, 0.12, 400); tone(180, 0.3, 'triangle', 0.1, 0, 520); },
+  pin() { tone(1400 + Math.random() * 900, 0.05, 'square', 0.035); },
+  chase() { tone(880, 0.05, 'square', 0.08); },
+  drop() { tone(300, 0.12, 'triangle', 0.12, 0, 120); },
+  ok() { tone(784, 0.12, 'triangle', 0.12); tone(1046, 0.18, 'triangle', 0.12, 0.09); },
+  td() { tone(1046, 0.1, 'triangle', 0.1); tone(1568, 0.16, 'triangle', 0.1, 0.08); },
+  /* celebration fanfare, about 3 seconds: rising run, victory phrase, final chord and a cheer burst */
+  tdb() {
+    [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.16, 'square', 0.07, i * 0.08));
+    [[784, 0.7], [784, 0.7], [784, 0.7], [1046, 1.1], [988, 1.4], [1046, 1.7]].forEach(([f, t], i) => { tone(f, i === 3 || i === 5 ? 0.45 : 0.18, 'triangle', 0.13, t); tone(f * 2, 0.18, 'square', 0.04, t); });
+    [523, 659, 784, 1046].forEach(f => tone(f, 1.1, 'triangle', 0.1, 2.0));
+    noise(0.7, 0.06, 3000); setTimeout(() => noise(0.9, 0.05, 2500), 2000);
+  },
+  jp() { [523, 659, 784, 1046, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, 0.2, 'square', 0.07, i * 0.11)); tone(1046, 0.9, 'triangle', 0.12, 0.9); noise(0.6, 0.05, 3000); },
+  miss() { tone(220, 0.35, 'sawtooth', 0.07, 0, 110); },
+  end() { tone(330, 0.25, 'triangle', 0.08, 0, 220); }
+};
+function chargeStart() {
+  const a = ac(); if (!a) return;
+  chargeOsc = a.createOscillator(); chargeGain = a.createGain();
+  chargeOsc.type = 'triangle'; chargeOsc.frequency.value = 200; chargeGain.gain.value = 0.04 * VOL;
+  chargeOsc.connect(chargeGain).connect(a.destination); chargeOsc.start();
+}
+function chargeSet(p) { if (chargeOsc) chargeOsc.frequency.setTargetAtTime(200 + p * 500, actx.currentTime, 0.02); }
+function chargeStop() { if (chargeOsc) { try { chargeGain.gain.setTargetAtTime(0.0001, actx.currentTime, 0.02); chargeOsc.stop(actx.currentTime + 0.1); } catch (e) {} chargeOsc = null; } }
+
+function animate(r) {
+  return new Promise(done => {
+    const fl = buildFlight(r), k = (reduce ? 0.35 : 1) / spd();
+    const tA = fl.dA * k, dB = fl.dB.map(d => d * k), total = tA + dB.reduce((a, b) => a + b, 0);
+    let t0 = null, lastSeg = -1;
+    SFX.launch();
+    function frame(ts) {
+      if (!t0) t0 = ts;
+      const el = Math.min(ts - t0, total);
+      let ball;
+      if (el < tA) {
+        const u = el / tA, s = fl.LA * (1 - (1 - u) * (1 - u));
+        ball = pointAt(fl, s);
+      } else {
+        let e = el - tA, j = 0;
+        while (j < dB.length - 1 && e > dB[j]) { e -= dB[j]; j++; }
+        const u = Math.min(1, e / dB[j]), a = fl.B[j], b = fl.B[j + 1];
+        if (j !== lastSeg) { lastSeg = j; if (j >= 1 && j < dB.length - 1) SFX.pin(); }
+        const bounce = j >= 1 && j < dB.length - 1 ? -Math.sin(u * Math.PI) * 5 : 0;
+        ball = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u * u + bounce];
+        if (!r.passed && ball[1] >= LET_Y) { const pi = passLetter(r); if (pi >= 0) { SFX.td(); flashLetter(pi); drawLadder(); } }
+      }
+      curBall = ball; drawField(ball);
+      if (el < total) requestAnimationFrame(frame); else { curBall = null; SFX.drop(); done(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+/* ---------- stats view ---------- */
+function render() {
+  const sk = skillKey();
+  $('avg').textContent = st.cred ? (st.tix / st.cred).toFixed(1) : '0.0';
+  $('theory').textContent = tr().theory((theoryFor(sk).total * mult()).toFixed(1));
+  $('sCred').textContent = fmt(st.cred); $('sCredF').textContent = st.cred ? tr().credF(fmt(st.balls), (st.balls / st.cred).toFixed(1)) : tr().cred; $('sTix').textContent = fmt(st.tix);
+  $('sAvg').textContent = st.cred ? tr().unit((st.tix / st.cred).toFixed(1)) : '0.0';
+  $('sRecent').textContent = recent.length ? tr().unit((recent.reduce((a, b) => a + b, 0) / recent.length).toFixed(1)) : '-';
+  $('sTheory').textContent = tr().unit((theoryFor(sk).total * mult()).toFixed(1));
+  $('sStep').textContent = tr().stepN(step());
+  $('sTd').textContent = fmt(st.td); $('sJp').textContent = fmt(st.jp); $('sMiss').textContent = fmt(st.miss);
+  $('sTdF').textContent = (st.td ? tr().tdF(Math.round(st.cred / st.td)) : tr().td) + ' · ' + tr().tdh(st.tdh);
+  $('sJpF').textContent = st.jp ? tr().jpF(fmt(Math.round(st.cred / st.jp))) : tr().jp;
+  const tot = st.games || 1; let h = '';
+  for (let k = 0; k <= 8; k++) {
+    const label = tr().reach(k);
+    const pct = st.reach[k] / tot * 100;
+    h += `<div class="drow"><span>${label}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><span>${pct.toFixed(1)}%</span></div>`;
+  }
+  $('dist').innerHTML = h;
+  const L = $('log');
+  if (!log.length) L.innerHTML = `<li style="display:block;color:var(--muted)">${tr().logEmpty}</li>`;
+  else L.innerHTML = log.slice(0, 30).map(e => {
+    const nm = tr().kinds[e.lk];
+    return `<li><span>#${e.n}</span><span>${tr().stepN(e.k)}</span><span>${tr().holeN(e.hole)} <span class="tag ${e.lk}">${nm}</span>${e.pl >= 0 ? ' · <span class="tag td">' + LET[e.pl] + '</span>' : ''}${e.kind === 'tdb' ? ' <span class="tag tdb">TOUCHDOWN</span>' : ''}${e.reset ? tr().resetTag : ''}</span><span>+${fmt(e.pay)}</span></li>`;
+  }).join('');
+  drawLadder();
+  $('litinfo').textContent = tr().litInfo(L0, st.l10, st.l9);
+}
+
+/* ---------- control ---------- */
+/* ---------- credits: a play needs a credit (one-shot: every ball, multi-shot: the first ball of a credit) ---------- */
+let credits = 0;
+const needCredit = () => typeof inCredit === 'undefined' || !inCredit;
+function showCredit() { $('credit').textContent = $('credit2').textContent = tr().creditBtn(credits); $('crdTop').textContent = 'CREDIT ' + credits; }
+function noCredit() {
+  if (running) $('play').onclick();
+  const b = $('banner');
+  $('b1').textContent = 'INSERT CREDIT'; $('b2').textContent = '';
+  b.className = 'banner show miss';
+  clearTimeout(bannerT); bannerT = setTimeout(() => b.className = 'banner miss', 1800);
+  SFX.end();
+}
+function takeCredit() {
+  if (!needCredit()) return true;
+  if (credits <= 0) { noCredit(); return false; }
+  credits--; showCredit(); return true;
+}
+async function playOne(given) {
+  if (busy) return;
+  if (!takeCredit()) return;
+  busy = true;
+  const r = given || shoot();
+  await animate(r);
+  const res = settle(r);
+  SFX[res.kind]();
+  pushLog(r, res); banner(res.kind, res.pay, r.k);
+  render(); drawField(null);
+  if (res.kind === 'tdb') await celebrate();
+  if (res.reset) { await new Promise(z => setTimeout(z, (res.kind === 'jp' ? 1400 : 350) / spd())); newLayout(); }
+  render(); drawField(null);
+  busy = false;
+}
+async function loop() {
+  while (running) { await playOne(); await new Promise(z => setTimeout(z, 250 / spd())); }
+}
+function batch(n) {
+  running = false; $('play').textContent = tr().playStart; $('play').setAttribute('aria-pressed', 'false');
+  let done = 0;
+  while (done < n || inCredit) {
+    const r = shoot(); const res = settle(r); pushLog(r, res);
+    if (res.kind === 'tdb') tdLit.fill(false);
+    if (res.reset) { newLayout(); done++; }
+  }
+  render(); drawField(null);
+  SFX.ok();
+}
+$('play').onclick = () => {
+  running = !running;
+  $('play').textContent = running ? tr().playStop : tr().playStart;
+  $('play').setAttribute('aria-pressed', running ? 'true' : 'false');
+  if (running) loop();
+};
+$('credit').onclick = $('credit2').onclick = () => { credits++; showCredit(); SFX.ok(); };
+$('one').onclick = () => { if (!running) playOne(); };
+
+/* ---------- manual launch with power ---------- */
+var charging = false, power = 0, chargeT0 = 0;
+const holeFor = p => Math.round((1 - p) * (N - 1));
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function showPower() {
+  $('vfill').style.height = (power * 100) + '%';
+  $('guess').textContent = tr().guess(Math.round(power * 100), holeFor(power) + 1);
+}
+function chargeFrame(ts) {
+  if (!charging) return;
+  if (!chargeT0) chargeT0 = ts;
+  const t = ((ts - chargeT0) / 1400) % 2;
+  power = t < 1 ? t : 2 - t;
+  chargeSet(power);
+  showPower();
+  if (!busy) drawField(null);
+  requestAnimationFrame(chargeFrame);
+}
+function startCharge() {
+  if (busy || charging) return;
+  if (needCredit() && credits <= 0) { noCredit(); return; }
+  if (running) $('play').onclick();
+  charging = true; chargeT0 = 0; power = 0; $('fire').classList.add('held'); chargeStart();
+  requestAnimationFrame(chargeFrame);
+}
+function release() {
+  if (!charging) return;
+  charging = false; $('fire').classList.remove('held'); chargeStop();
+  const k = step();
+  const hole = Math.random() < 0.15 ? Math.floor(Math.random() * N) : Math.max(0, Math.min(N - 1, Math.round((1 - power) * (N - 1) + gauss() * 1.7)));
+  const am = holeFor(power);
+  playOne({ k, hole, aim: am, manual: true, entryX: clampEntry(holeX(am) + (Math.random() - .5) * 40) });
+}
+const fire = $('fire'), knob = $('knob');
+knob.addEventListener('pointerdown', e => { e.preventDefault(); knob.setPointerCapture(e.pointerId); knob.classList.add('held'); startCharge(); });
+knob.addEventListener('pointerup', () => { knob.classList.remove('held'); release(); });
+knob.addEventListener('pointercancel', () => { knob.classList.remove('held'); release(); });
+fire.addEventListener('pointerdown', e => { e.preventDefault(); fire.setPointerCapture(e.pointerId); startCharge(); });
+fire.addEventListener('pointerup', release);
+fire.addEventListener('pointercancel', release);
+fire.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startCharge(); } });
+fire.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
+document.addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat && e.target === document.body) { e.preventDefault(); startCharge(); } });
+document.addEventListener('keyup', e => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); release(); } });
+$('b1k').onclick = () => { if (!busy) batch(1000); };
+$('b10k').onclick = () => { if (!busy) batch(10000); };
+$('reset').onclick = () => {
+  if (busy) return;
+  st = { cred: 0, balls: 0, tix: 0, td: 0, tdh: 0, l9: 0, l10: 0, jp: 0, miss: 0, reach: new Array(9).fill(0), games: 0 };
+  inCredit = false; credTix = 0; ballNo = 0;
+  log = []; recent = []; tdLit.fill(false); newLayout();
+  render(); drawField(null);
+};
+['mult', 'skill'].forEach(id => $(id).onchange = () => $('reset').onclick());
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { LANG = b.dataset.lang; try { localStorage.setItem('tdLang', LANG); } catch (e) {} applyLang(); render(); showPower(); });
+$('snd').onclick = () => { soundOn = !soundOn; try { localStorage.setItem('tdSound', soundOn ? 'on' : 'off'); } catch (e) {} if (!soundOn) chargeStop(); else SFX.ok(); applyLang(); };
+/* unlock audio on the first tap or key press anywhere on the page */
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (soundOn) ac(); }, { passive: true }));
+newLayout(); applyLang(); showPower();
+render(); drawField(null);
+</script>
+</body>
+</html>
