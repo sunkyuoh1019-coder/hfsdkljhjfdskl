@@ -109,6 +109,9 @@ h2{font-size:16px;margin:18px 0 8px}
 .langrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .toprow{display:flex;gap:8px;align-items:center;flex:none}
 .snd{padding:6px 12px;font-size:13px}
+.coin .lang{margin-right:10px;background:rgba(0,0,0,.35);border-color:#F2B705}
+.coin .lang button{color:#F4F6F5;background:transparent}
+.coin .lang button[aria-pressed="true"]{background:#F2B705;color:#16211A}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
 .lang button{border:0;border-radius:0;padding:6px 12px;font-size:13px}
 .lang button[aria-pressed="true"]{background:var(--deep);color:#fff}
@@ -136,12 +139,12 @@ h2{font-size:16px;margin:18px 0 8px}
       </div>
       <div class="pfwrap"><canvas id="pf" width="440" height="382" data-i18n-aria="aPf" aria-label="플레이필드: 핀, 12개 홀, 발사 레인"></canvas><div class="vgauge" aria-hidden="true"><div class="vfill" id="vfill"></div><span class="vt">MAX</span></div></div>
       <div class="ledge"><button id="knob" class="knob" aria-label="PULL">PULL</button></div>
-      <div class="coin"><button class="credit" id="credit2"></button></div>
+      <div class="coin"><div class="lang" role="group" aria-label="Language"><button id="lkKo" data-lang="ko">한국어</button><button id="lkEn" data-lang="en">English</button></div><button class="credit" id="credit2"></button></div>
     </div>
   </section>
 
   <section data-i18n-aria="aPanel" aria-label="시뮬레이션 제어와 결과">
-    <div class="langrow"><h1 data-i18n="title">Touchdown Tickets 멀티샷 라이트오프 · TOUCHDOWN 글자 홀 시뮬레이터</h1><div class="toprow"><button id="snd" class="snd" aria-pressed="true"></button><div class="lang" role="group" aria-label="Language"><button id="lkKo" data-lang="ko">한국어</button><button id="lkEn" data-lang="en">English</button></div></div></div>
+    <div class="langrow"><h1 data-i18n="title">Touchdown Tickets 멀티샷 라이트오프 · TOUCHDOWN 글자 홀 시뮬레이터</h1><div class="toprow"><button id="snd" class="snd" aria-pressed="true"></button></div></div>
     <p class="lede" data-i18n="lede"></p>
 
     <div class="controls">
