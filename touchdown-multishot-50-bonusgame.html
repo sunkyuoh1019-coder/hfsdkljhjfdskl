@@ -48,6 +48,7 @@ button.credit{background:#F2B705;color:#16211A;border-color:#C99400;font-weight:
 .bgg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .bgc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:38px;padding:3px 2px;border-radius:5px;background:#14502C;color:#7FA58C;font-weight:700;font-variant-numeric:tabular-nums}
 .bgc .bgn{font-size:11px;opacity:.9}.bgc .bgv{font-size:14px}
+.bgc.hit{outline:3px solid #fff;box-shadow:0 0 12px #fff}.bgc.fade{opacity:.35}
 .bgc.tix{background:#F2C230;color:#16211A}.bgc.jump{background:#E040FB;color:#fff}.bgc.jump .bgv{font-size:11px}
 .rung.cur{background:#F2B705;color:#16211A}
 .rung .rv{color:#FFD45C;font-size:12px}
@@ -310,7 +311,8 @@ const $ = id => document.getElementById(id);
 const mult = () => +$('mult').value;
 const skillKey = () => $('skill').value;
 let L0 = 11; /* holes lit at the start of this credit */
-let bonusG = null, skip = 0; /* bonus game (5 paying holes) waiting for its ball / steps skipped by JUMP UP */
+let bonusG = null, bonusView = null, skip = 0; /* bonusView: what the monitor shows (kept on screen a moment after the bonus ball) */
+
 const step = () => L0 - lit.filter(Boolean).length + 1 + skip; /* lit = holes still on */
 const fmt = n => n.toLocaleString('ko-KR');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -323,7 +325,7 @@ function newLayout() {
   const idx = [...Array(N).keys()];
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
   lit.fill(false); idx.slice(0, L0).forEach(i => lit[i] = true);
-  bonusG = null; skip = 0;
+  bonusG = null; bonusView = null; skip = 0;
 }
 /* bonus game: 4 random holes pay 10-50 tickets (4 different values), 1 random hole jumps to step 7 */
 function makeBonus() {
@@ -354,14 +356,14 @@ function settle(r) {
   passLetter(r);
   let bstart = false;
   if (r.bonus && bonusG) { /* the bonus-game ball: pays a ticket value, jumps to step 7, or nothing; never ends the credit */
-    const c = bonusG.cells[r.hole]; bonusG = null;
+    const c = bonusG.cells[r.hole]; bonusG = null; if (bonusView) bonusView.hit = r.hole;
     if (c && c.t === 'tix') { pay = c.v * m; kind = 'bon'; }
     else if (c) { pay = 0; kind = 'jump'; skip = BONUS_JUMP - 1 - (L0 - lit.filter(Boolean).length); st.bj++; }
     else { pay = 0; kind = 'bmiss'; }
   }
   else if (!lit[r.hole]) { pay = MISS * m; kind = 'miss'; st.miss++; reset = true; reached = r.k - 1; } /* dark hole: credit over */
   else if (r.k === 8) { pay = LAD[7] * m; kind = 'jp'; st.jp++; reset = true; reached = 8; lit[r.hole] = false; } /* 8th hit = BIG BONUS */
-  else { pay = LAD[r.k - 1] * m; kind = 'ok'; lit[r.hole] = false; if (L0 - lit.filter(Boolean).length === BONUS_AT) { bonusG = makeBonus(); st.bg++; bstart = true; } }
+  else { pay = LAD[r.k - 1] * m; kind = 'ok'; lit[r.hole] = false; if (L0 - lit.filter(Boolean).length === BONUS_AT) { bonusG = bonusView = makeBonus(); st.bg++; bstart = true; } }
   const lk = kind;
   if (tdLit.every(Boolean)) { pay += TD_BONUS * m; kind = 'tdb'; st.td++; } /* all 9 letters lit */
   st.tix += pay; credTix += pay;
@@ -382,11 +384,11 @@ function pushLog(r, res) {
 function drawLadder() {
   const m = mult(), k = step();
   let h = '';
-  if (bonusG) { /* BONUS GAME: the monitor lists what each of the 12 holes pays */
+  if (bonusView) { /* BONUS GAME: the monitor lists what each of the 12 holes pays */
     h = '<div class="bgt">BONUS GAME</div><div class="bgg">';
     for (let i = 0; i < N; i++) {
-      const c = bonusG.cells[i];
-      h += '<div class="bgc' + (c ? (c.t === 'jump' ? ' jump' : ' tix') : '') + '"><span class="bgn">#' + (i + 1) + ' Hole</span><span class="bgv">' + (c ? (c.t === 'jump' ? 'JUMP UP ' + BONUS_JUMP : fmt(c.v * m)) : '-') + '</span></div>';
+      const c = bonusView.cells[i];
+      h += '<div class="bgc' + (bonusView.hit === i ? ' hit' : '') + (bonusView.hit !== undefined && bonusView.hit !== i ? ' fade' : '') + (c ? (c.t === 'jump' ? ' jump' : ' tix') : '') + '"><span class="bgn">#' + (i + 1) + ' Hole</span><span class="bgv">' + (c ? (c.t === 'jump' ? 'JUMP UP ' + BONUS_JUMP : fmt(c.v * m)) : '-') + '</span></div>';
     }
     $('ladder').innerHTML = h + '</div>';
     $('jpTop').textContent = 'BIG BONUS ' + fmt(LAD[7] * m);
@@ -685,6 +687,8 @@ async function playOne(given) {
   SFX[res.kind]();
   pushLog(r, res); banner(res.bstart && res.kind === 'ok' ? 'bstart' : res.kind, res.pay, r.k);
   render(); drawField(null);
+  if (res.bstart) await new Promise(z => setTimeout(z, 2600 / spd())); /* let the player read the bonus screen before the bonus ball */
+  if (r.bonus) { await new Promise(z => setTimeout(z, 2200 / spd())); bonusView = null; }
   if (res.kind === 'tdb') await celebrate();
   if (res.reset) { await new Promise(z => setTimeout(z, (res.kind === 'jp' ? 1400 : 350) / spd())); newLayout(); }
   render(); drawField(null);
@@ -701,6 +705,7 @@ function batch(n) {
     if (res.kind === 'tdb') tdLit.fill(false);
     if (res.reset) { newLayout(); done++; }
   }
+  bonusView = null;
   render(); drawField(null);
   SFX.ok();
 }
